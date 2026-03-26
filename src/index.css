@@ -1,0 +1,39 @@
+@import "tailwindcss";
+@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&family=Quicksand:wght@300..700&display=swap');
+
+@theme {
+  --font-sans: "Quicksand", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Fredoka", sans-serif;
+}
+
+@layer base {
+  @media print {
+    body {
+      background: white !important;
+      padding: 0 !important;
+      margin: 0 !important;
+    }
+    
+    /* Ensure colors and backgrounds are printed */
+    * {
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    /* If we are on the certificate step, hide everything else */
+    .certificate-view {
+      display: block !important;
+    }
+
+    /* General print cleanup */
+    .no-print, 
+    button, 
+    nav {
+      display: none !important;
+    }
+  }
+}
+
+body {
+  @apply bg-pink-50 text-slate-800 antialiased overflow-x-hidden;
+}
