@@ -190,7 +190,7 @@ export default function App() {
       window.scrollTo(0, 0);
       
       // Pequena pausa para garantir que as animações iniciais terminaram
-      await new Promise(resolve => setTimeout(resolve, 500));
+      await new Promise(resolve => setTimeout(resolve, 800));
 
       // Tentar capturar usando html2canvas que é mais robusto para layouts complexos
       const canvas = await html2canvas(element, {
@@ -199,11 +199,14 @@ export default function App() {
         logging: false,
         backgroundColor: '#ffffff',
         allowTaint: true,
+        removeContainer: true, // Ajuda a evitar o erro de clone
         onclone: (clonedDoc) => {
           const clonedElement = clonedDoc.getElementById('certificate-report');
           if (clonedElement) {
             clonedElement.style.boxShadow = 'none';
             clonedElement.style.transform = 'none';
+            clonedElement.style.visibility = 'visible';
+            clonedElement.style.display = 'block';
           }
         }
       });
@@ -211,26 +214,14 @@ export default function App() {
       const imgData = canvas.toDataURL('image/png');
       
       if (!imgData || imgData === 'data:,') {
-        // Fallback para toPng se html2canvas falhar
-        const fallbackData = await toPng(element, {
-          quality: 1.0,
-          pixelRatio: 2,
-          backgroundColor: '#ffffff',
-          cacheBust: true,
-        });
-        
-        if (!fallbackData || fallbackData === 'data:,') {
-          throw new Error('Falha ao capturar a imagem do certificado em ambos os métodos.');
-        }
-        
-        generatePDF(fallbackData);
-      } else {
-        generatePDF(imgData);
+        throw new Error('Falha ao capturar a imagem do certificado.');
       }
+
+      generatePDF(imgData);
 
     } catch (err) {
       console.error('Erro detalhado PDF:', err);
-      alert('Ocorreu um erro ao gerar o certificado. Vamos tentar a impressão do navegador.');
+      alert('Ocorreu um erro ao gerar o certificado em PDF. Vamos tentar a impressão direta do navegador.');
       window.print();
     } finally {
       setIsGenerating(false);
@@ -626,10 +617,10 @@ export default function App() {
                 <span className="font-black text-slate-700 text-sm uppercase tracking-tighter">Labirinto Lógico</span>
               </div>
               <div className="bg-slate-50 p-2 rounded-2xl border-2 border-slate-100 aspect-square flex items-center justify-center relative overflow-hidden">
-                <div className="grid grid-cols-12 gap-0.5 w-full h-full">
-                  {Array.from({ length: 144 }).map((_, i) => {
-                    const r = Math.floor(i / 12);
-                    const c = i % 12;
+                <div className="grid grid-cols-15 gap-0.5 w-full h-full">
+                  {Array.from({ length: 225 }).map((_, i) => {
+                    const r = Math.floor(i / 15);
+                    const c = i % 15;
                     const id = `${r}-${c}`;
                     const isPath = mazePath.includes(id);
                     return (
@@ -725,24 +716,27 @@ export default function App() {
     const [showError, setShowError] = useState(false);
     const [collectedStars, setCollectedStars] = useState<string[]>([]);
 
-    const GRID_SIZE = 12;
+    const GRID_SIZE = 15;
     const START = '0-0';
-    const END = '11-11';
+    const END = '14-14';
 
     // 0 = path, 1 = wall, 2 = star
     const mazeLayout = [
-      [0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1],
-      [1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1],
-      [1, 1, 1, 0, 0, 0, 2, 0, 0, 0, 1, 1],
-      [1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1],
-      [1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1],
-      [1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1],
-      [1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1],
-      [1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1],
-      [1, 1, 1, 2, 0, 0, 0, 0, 0, 0, 1, 1],
-      [1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1],
-      [1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 0, 0],
-      [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0]
+      [0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 1],
+      [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+      [1, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1],
+      [1, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0]
     ];
 
     const handleCellAction = (r: number, c: number) => {
@@ -777,6 +771,11 @@ export default function App() {
         }
         
         if (id === END) {
+          if (collectedStars.length < 3) {
+            setShowError(true);
+            setTimeout(() => setShowError(false), 1000);
+            return;
+          }
           setIsMazeCorrect(true);
           setIsDrawing(false);
           confetti({
